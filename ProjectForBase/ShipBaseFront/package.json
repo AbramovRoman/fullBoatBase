@@ -1,0 +1,10 @@
+{
+  "name": "ShipBaseFront",
+  "version": "1.0.0",
+  "description": "ShipBase frontend workspace",
+  "scripts": {
+    "dev": "npm --prefix frontv2 run dev",
+    "build": "npm --prefix frontv2 run build"
+  },
+  "private": true
+}

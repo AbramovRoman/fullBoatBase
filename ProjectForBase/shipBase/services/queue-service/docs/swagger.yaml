@@ -1,0 +1,133 @@
+basePath: /
+host: localhost:8081
+info:
+  contact: {}
+  description: Управление очередью лодочной базы
+  title: Queue Service API
+  version: "1.0"
+paths:
+  /api/queue:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: object
+            type: array
+      summary: Получить очередь
+      tags:
+      - queue
+  /api/queue/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID заявки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Новый статус
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+      summary: Обновить статус заявки
+      tags:
+      - admin
+  /api/queue/launch:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные заявки
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            type: object
+      summary: Создать заявку на спуск
+      tags:
+      - queue
+  /api/queue/lift:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Госномер лодки
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            type: object
+      summary: Создать заявку на подъем
+      tags:
+      - queue
+  /api/queue/status/{stateNumber}:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Госномер лодки
+        in: path
+        name: stateNumber
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            type: object
+      summary: Статус лодки в очереди
+      tags:
+      - queue
+swagger: "2.0"

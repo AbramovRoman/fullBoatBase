@@ -1,0 +1,75 @@
+basePath: /
+definitions:
+  models.Session:
+    properties:
+      owner_full_name:
+        description: Имя
+        type: string
+      state_number:
+        description: госномер
+        type: string
+      token:
+        description: Уникальный токен
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API Gateway для лодочной базы
+  title: BoatBase Gateway API
+  version: "1.0"
+paths:
+  /api/admin/boat/lookup:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: JSON с полем state_number
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            type: object
+      summary: Поиск лодки
+      tags:
+      - admin
+  /api/auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: JSON с полями state_number и trailer_number
+        in: body
+        name: request
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Session'
+        "401":
+          description: Unauthorized
+      summary: Вход в систему
+      tags:
+      - auth
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

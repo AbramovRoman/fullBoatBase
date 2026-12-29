@@ -1,0 +1,60 @@
+1. Запуск PostgreSQL
+bash
+cd C:\Users\kolart\GolandProjects\shipBase
+docker-compose up -d
+Проверить что работает:
+
+bash
+docker ps
+Должен быть контейнер shipbase-postgres-1 со статусом Up.
+
+2. Создание таблиц (если не созданы)
+bash
+# Таблица boats
+docker exec -it shipbase-postgres-1 psql -U boatbase -d boatbase -c "CREATE TABLE IF NOT EXISTS boats (id SERIAL PRIMARY KEY, state_number VARCHAR(20) NOT NULL UNIQUE, trailer_number VARCHAR(20) NOT NULL, owner_full_name VARCHAR(255) NOT NULL, created_at TIMESTAMP DEFAULT NOW());"
+
+# Таблица queue
+docker exec -it shipbase-postgres-1 psql -U boatbase -d boatbase -c "CREATE TABLE IF NOT EXISTS queue (id SERIAL PRIMARY KEY, state_number VARCHAR(20) NOT NULL, trailer_number VARCHAR(20) NOT NULL, return_time VARCHAR(10) NOT NULL, return_date VARCHAR(20) NOT NULL, swimming_area VARCHAR(100) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'ожидает спуска', created_at TIMESTAMP DEFAULT NOW());"
+3. Добавление тестовых данных
+bash
+docker exec -it shipbase-postgres-1 psql -U boatbase -d boatbase -c "INSERT INTO boats (state_number, trailer_number, owner_full_name) VALUES ('A123MM', '123', 'Иванов Иван Иванович');"
+docker exec -it shipbase-postgres-1 psql -U boatbase -d boatbase -c "INSERT INTO boats (state_number, trailer_number, owner_full_name) VALUES ('B999BB', '999', 'Петров Петр Петрович');"
+4. Запуск Gateway Service (порт 8080)
+bash
+cd C:\Users\kolart\GolandProjects\shipBase\services\gateway-service
+go run cmd/main.go
+5. Запуск Queue Service (порт 8081) — в новом терминале
+bash
+cd C:\Users\kolart\GolandProjects\shipBase\services\queue-service
+go run cmd/main.go
+6. Проверка API
+Swagger Gateway: http://localhost:8080/swagger/index.html
+
+Swagger Queue: http://localhost:8081/swagger/index.html
+
+7. Тестовые запросы
+bash
+# Вход как админ (A123MM — админский госномер)
+$body = '{"state_number":"A123MM","trailer_number":"123"}'
+Invoke-WebRequest -Uri http://localhost:8080/api/auth/login -Method POST -ContentType "application/json" -Body $body
+
+# Вход как пользователь
+$body = '{"state_number":"B999BB","trailer_number":"999"}'
+Invoke-WebRequest -Uri http://localhost:8080/api/auth/login -Method POST -ContentType "application/json" -Body $body
+
+# Создать заявку на спуск
+$body = '{"state_number":"A123MM","trailer_number":"123","return_time":"18:00","return_date":"27.05.2026","swimming_area":"Акватория"}'
+Invoke-WebRequest -Uri http://localhost:8081/api/queue/launch -Method POST -ContentType "application/json" -Body $body
+
+# Проверить очередь
+Invoke-WebRequest -Uri http://localhost:8081/api/queue -Method GET
+
+# Проверить статус лодки
+Invoke-WebRequest -Uri http://localhost:8081/api/queue/status/A123MM -Method GET
+8. Запуск тестов
+bash
+cd C:\Users\kolart\GolandProjects\shipBase\services\gateway-service
+go test ./internal/usecase/ -v -cover
+
+cd C:\Users\kolart\GolandProjects\shipBase\services\queue-service
+go test ./internal/usecase/ -v -cover

@@ -1,0 +1,6 @@
+[submodule "ProjectForBase/shipBase/modules/boatbase-errors"]
+	path = ProjectForBase/shipBase/modules/boatbase-errors
+	url = https://github.com/AbramovRoman/boatbase-errors.git
+[submodule "ProjectForBase/shipBase/modules/boatbase-models"]
+	path = ProjectForBase/shipBase/modules/boatbase-models
+	url = https://github.com/AbramovRoman/boatbase-models.git
